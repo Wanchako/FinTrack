@@ -2,109 +2,441 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#0A0804"/>
 <title>FinTrack — Oswaldo</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet"/>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.8.0/Recharts.min.js"></script>
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #0A0804; color: #F5EDD5; font-family: 'DM Mono', monospace; -webkit-font-smoothing: antialiased; }
-  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.6); cursor: pointer; }
-  input::placeholder { color: #4A3A20; }
-  select option { background: #1A1408; color: #F5EDD5; }
-  ::-webkit-scrollbar { width: 4px; height: 4px; }
-  ::-webkit-scrollbar-track { background: #100E08; }
-  ::-webkit-scrollbar-thumb { background: #3A2A10; border-radius: 2px; }
-  button:active { transform: scale(0.97); }
-  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
-  .fade-in { animation: fadeIn 0.25s ease forwards; }
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0A0804;color:#F5EDD5;font-family:'DM Mono','Courier New',monospace;min-height:100vh;-webkit-font-smoothing:antialiased;}
+.serif{font-family:'Playfair Display',Georgia,serif;}
+.glow{position:fixed;top:-150px;right:-150px;width:500px;height:500px;background:radial-gradient(circle,rgba(201,168,76,0.07) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:860px;margin:0 auto;padding:24px 16px 80px;}
+.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;}
+.label{font-size:9px;letter-spacing:4px;color:#C9A84C;text-transform:uppercase;margin-bottom:5px;}
+h1{font-family:'Playfair Display',Georgia,serif;font-size:clamp(18px,5vw,24px);font-weight:700;}
+h1 span{color:#C9A84C;}
+.dots{display:flex;gap:5px;align-items:center;margin-top:10px;}
+.dot{width:8px;height:8px;border-radius:50%;}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.kpi{border-radius:12px;padding:12px;}
+.kpi-label{font-size:9px;letter-spacing:2px;color:#8A7A5A;text-transform:uppercase;margin-bottom:5px;}
+.kpi-value{font-family:'Playfair Display',Georgia,serif;font-size:clamp(14px,4vw,20px);font-weight:700;}
+.kpi-sub{font-size:10px;color:#6A5A3A;margin-top:3px;}
+.tabs{display:flex;gap:3px;margin-bottom:16px;background:#100E08;border-radius:10px;padding:4px;border:1px solid #2A2416;}
+.tab{flex:1;padding:9px 4px;border:none;border-radius:7px;cursor:pointer;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-family:'DM Mono','Courier New',monospace;background:transparent;color:#8A7A5A;font-weight:400;transition:all 0.2s;}
+.tab.active{background:#C9A84C;color:#0A0804;font-weight:700;}
+.tab.active.export-tab{background:#0F200F;color:#4ACA4A;border:1px solid #4ACA4A;}
+.card{background:#100E08;border:1px solid #2A2416;border-radius:12px;padding:16px;margin-bottom:12px;}
+.section-label{font-size:9px;letter-spacing:3px;color:#8A7A5A;margin-bottom:12px;}
+.pane{display:none;animation:fadeIn 0.25s ease;}
+.pane.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+.bar-bg{background:#2A2416;border-radius:99px;height:5px;overflow:hidden;margin-top:8px;}
+.bar-fill{height:100%;border-radius:99px;transition:width 0.8s ease;}
+.debt-row{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.badge{border-radius:6px;padding:2px 7px;font-size:10px;white-space:nowrap;}
+.tx-row{display:flex;align-items:center;gap:10px;background:#100E08;border:1px solid #2A2416;border-radius:10px;padding:11px 14px;margin-bottom:7px;}
+.tx-icon{font-size:20px;flex-shrink:0;}
+.tx-info{flex:1;min-width:0;}
+.tx-desc{font-size:12px;color:#F5EDD5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tx-badges{font-size:10px;margin-top:3px;display:flex;gap:5px;flex-wrap:wrap;}
+.tx-amount{font-family:'Playfair Display',Georgia,serif;font-size:15px;color:#C9A84C;flex-shrink:0;}
+.add-form{background:#151008;border:1px solid #C9A84C;border-radius:12px;padding:14px;margin-bottom:12px;}
+.grid2{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:8px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;}
+input,select{background:#0A0804;border:1px solid #3A2A10;border-radius:8px;padding:9px 12px;color:#F5EDD5;font-family:'DM Mono','Courier New',monospace;font-size:13px;outline:none;width:100%;}
+input::placeholder{color:#4A3A20;}
+select option{background:#1A1408;color:#F5EDD5;}
+input[type=date]{color-scheme:dark;}
+.btn-gold{background:#C9A84C;border:none;border-radius:8px;padding:9px 16px;color:#0A0804;font-family:'DM Mono','Courier New',monospace;font-size:10px;cursor:pointer;font-weight:700;letter-spacing:1px;transition:all 0.2s;}
+.btn-gold:active{transform:scale(0.97);}
+.btn-outline{background:transparent;border:1px solid #C9A84C;border-radius:8px;padding:9px 16px;color:#C9A84C;font-family:'DM Mono','Courier New',monospace;font-size:10px;cursor:pointer;font-weight:700;transition:all 0.2s;}
+.btn-confirm{background:#C9A84C;border:none;border-radius:8px;padding:9px 16px;color:#0A0804;font-family:'DM Mono','Courier New',monospace;font-size:18px;cursor:pointer;font-weight:700;}
+.btn-success{background:#1A4A1A!important;border:1px solid #4ACA4A!important;color:#4ACA4A!important;}
+.export-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.export-stat{background:#1A1408;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;}
+.export-stat span:first-child{font-size:10px;color:#8A7A5A;}
+.export-stat span:last-child{font-family:'Playfair Display',Georgia,serif;font-size:20px;color:#C9A84C;}
+.export-row{background:#0A0804;border:1px solid #2A2416;border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;}
+.export-row-title{font-size:12px;color:#F5EDD5;margin-bottom:3px;}
+.export-row-sub{font-size:10px;color:#6A5A3A;}
+pre{background:#060402;border:1px solid #1A1408;border-radius:8px;padding:12px;font-size:9px;color:#8A7A5A;line-height:1.7;overflow-x:auto;overflow-y:auto;max-height:200px;font-family:'DM Mono','Courier New',monospace;white-space:pre;}
+.tip{background:linear-gradient(135deg,#0A1A1A,#0F2020);border:1px solid #1A4A4A;border-radius:12px;padding:14px;}
+.tip-label{font-size:10px;color:#4ACACA;letter-spacing:2px;margin-bottom:8px;}
+.tip-body{font-size:11px;color:#80B0B0;line-height:1.9;}
+.avalanche{background:linear-gradient(135deg,#1A1000,#201400);border:1px solid #4A3A10;border-radius:12px;padding:14px;margin-top:12px;}
+.bot-card{background:linear-gradient(135deg,#0A1A0A,#0F200F);border:1px solid #1A4A1A;border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;margin-top:12px;}
+.chart-wrap{position:relative;height:150px;margin-top:4px;}
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px;}
+.chart-bar-group{flex:1;display:flex;gap:2px;align-items:flex-end;}
+.chart-bar{flex:1;border-radius:3px 3px 0 0;min-height:4px;transition:opacity 0.2s;}
+.chart-bar:hover{opacity:0.8;}
+.chart-labels{display:flex;gap:6px;margin-top:6px;padding:0 4px;}
+.chart-label{flex:1;text-align:center;font-size:9px;color:#6A5A3A;}
+.chart-legend{display:flex;gap:16px;margin-bottom:8px;}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:10px;color:#8A7A5A;}
+.legend-dot{width:8px;height:8px;border-radius:2px;}
+.pie-wrap{display:flex;gap:14px;align-items:center;}
+.pie-legend{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0;}
+.pie-row{display:flex;justify-content:space-between;gap:6px;align-items:center;}
+.pie-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.pie-name{font-size:11px;color:#B0A070;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pie-val{font-size:11px;color:#F5EDD5;flex-shrink:0;}
+.footer{margin-top:28px;text-align:center;font-size:9px;color:#2A1A08;letter-spacing:2px;}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:#100E08;}
+::-webkit-scrollbar-thumb{background:#3A2A10;border-radius:2px;}
 </style>
 </head>
 <body>
-<div id="root"></div>
-<script type="text/babel">
-const { useState, useMemo } = React;
-const { AreaChart, Area, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer } = Recharts;
+<div class="glow"></div>
+<div class="wrap">
 
-const FONT = "'DM Mono', monospace";
-const SERIF = "'Playfair Display', Georgia, serif";
-const CAT_COLORS = ["#C9A84C","#E8C56D","#F0D080","#A07830","#D4A855","#785820","#B08840","#906030","#D0A060"];
-const ACC_COLORS = { BCP:"#1A6BB5", BBVA:"#004990", Interbank:"#00A859", Yape:"#6B21A8", Wise:"#00B9C8" };
-const CATS = ["Comida","Transporte","Mercado","Salud","Servicios","Ocio","Personal","Educación","Suscripciones","Transferencia","Otro"];
-const ACCS = ["BCP","BBVA","Interbank","Yape","Wise"];
-const ICONS = { Comida:"🍽️",Transporte:"🚗",Mercado:"🛒",Salud:"💊",Servicios:"⚡",Ocio:"🎬",Personal:"✂️",Educación:"📚",Suscripciones:"📺",Transferencia:"💸",Otro:"💳" };
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <div class="label">◈ Sistema Financiero Personal</div>
+      <h1>Oswaldo · <span>FinTrack</span></h1>
+    </div>
+    <div class="dots">
+      <div class="dot" style="background:#1A6BB5" title="BCP"></div>
+      <div class="dot" style="background:#004990" title="BBVA"></div>
+      <div class="dot" style="background:#00A859" title="Interbank"></div>
+      <div class="dot" style="background:#6B21A8" title="Yape"></div>
+      <div class="dot" style="background:#00B9C8" title="Wise"></div>
+    </div>
+  </div>
 
-const INIT_EXPENSES = [
-  {id:1,desc:"Almuerzo Wong",amount:45,category:"Comida",account:"BCP",date:"2025-03-11",icon:"🍽️"},
-  {id:2,desc:"Uber a Miraflores",amount:18,category:"Transporte",account:"Yape",date:"2025-03-11",icon:"🚗"},
-  {id:3,desc:"Netflix",amount:37,category:"Suscripciones",account:"BBVA",date:"2025-03-10",icon:"📺"},
-  {id:4,desc:"Farmacia Inkafarma",amount:62,category:"Salud",account:"Interbank",date:"2025-03-10",icon:"💊"},
-  {id:5,desc:"Recarga Yape",amount:200,category:"Transferencia",account:"BCP",date:"2025-03-09",icon:"💸"},
-  {id:6,desc:"Supermercado Metro",amount:180,category:"Mercado",account:"BBVA",date:"2025-03-09",icon:"🛒"},
-  {id:7,desc:"Café Starbucks",amount:22,category:"Comida",account:"Wise",date:"2025-03-08",icon:"☕"},
-  {id:8,desc:"Luz ENEL",amount:95,category:"Servicios",account:"BCP",date:"2025-03-07",icon:"⚡"},
-  {id:9,desc:"Cine UVK",amount:38,category:"Ocio",account:"Interbank",date:"2025-03-06",icon:"🎬"},
-  {id:10,desc:"Peluquería",amount:35,category:"Personal",account:"Yape",date:"2025-03-04",icon:"✂️"},
-  {id:11,desc:"Amazon (libro)",amount:52,category:"Educación",account:"Wise",date:"2025-03-03",icon:"📚"},
-];
+  <!-- KPIs -->
+  <div class="kpis" id="kpis"></div>
 
-const DEBTS = [
-  {name:"Tarjeta BBVA",total:4200,paid:1800,monthly:350,color:"#C9A84C"},
-  {name:"Préstamo BCP",total:8500,paid:2100,monthly:620,color:"#E8C56D"},
-  {name:"Tarjeta Interbank",total:1900,paid:900,monthly:200,color:"#F0D080"},
-];
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('overview')">📊 Resumen</button>
+    <button class="tab" onclick="switchTab('debts')">🔴 Deudas</button>
+    <button class="tab" onclick="switchTab('expenses')">💳 Gastos</button>
+    <button class="tab export-tab" onclick="switchTab('export')">📤 Exportar</button>
+  </div>
 
-const MONTHLY = [
+  <!-- OVERVIEW -->
+  <div id="pane-overview" class="pane active">
+    <div class="card">
+      <div class="section-label">FLUJO MENSUAL</div>
+      <div class="chart-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#C9A84C"></div>Ingresos</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8B2500"></div>Gastos</div>
+      </div>
+      <div class="chart-bars" id="monthly-chart"></div>
+      <div class="chart-labels" id="monthly-labels"></div>
+    </div>
+    <div class="card">
+      <div class="section-label">CATEGORÍAS</div>
+      <div class="pie-wrap">
+        <canvas id="pie-canvas" width="100" height="100" style="flex-shrink:0"></canvas>
+        <div class="pie-legend" id="pie-legend"></div>
+      </div>
+    </div>
+    <div class="bot-card">
+      <div style="font-size:26px">📱</div>
+      <div style="flex:1">
+        <div style="font-size:10px;color:#4A9A4A;letter-spacing:2px">BOT WHATSAPP</div>
+        <div style="font-size:12px;color:#F5EDD5;margin-top:2px">Próximamente activo</div>
+        <div style="font-size:10px;color:#4A6A4A;margin-top:2px">Enviarás 🎤 voz · 📸 foto · texto para registrar</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+        <div style="width:8px;height:8px;border-radius:50%;background:#C9A84C"></div>
+        <span style="font-size:9px;color:#C9A84C">PRONTO</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEBTS -->
+  <div id="pane-debts" class="pane">
+    <div id="debt-cards"></div>
+    <div class="avalanche">
+      <div style="font-size:10px;color:#C9A84C;letter-spacing:2px;margin-bottom:6px">💡 ESTRATEGIA AVALANCHA</div>
+      <div style="font-size:12px;color:#B0A070;line-height:1.7">Paga mínimos en BCP e Interbank. Todo el extra a <strong style="color:#C9A84C">Tarjeta BBVA</strong> (mayor tasa). Ahorro estimado: ~S/ 890 en intereses.</div>
+    </div>
+  </div>
+
+  <!-- EXPENSES -->
+  <div id="pane-expenses" class="pane">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="section-label" style="margin:0">TRANSACCIONES</div>
+      <button class="btn-gold" onclick="toggleForm()">+ AGREGAR</button>
+    </div>
+    <div id="add-form" style="display:none" class="add-form">
+      <div class="grid2">
+        <input id="f-desc" placeholder="Descripción..."/>
+        <input id="f-amount" type="number" placeholder="S/ monto"/>
+      </div>
+      <div class="grid3">
+        <select id="f-cat">
+          <option>Comida</option><option>Transporte</option><option>Mercado</option>
+          <option>Salud</option><option>Servicios</option><option>Ocio</option>
+          <option>Personal</option><option>Educación</option><option>Suscripciones</option>
+          <option>Transferencia</option><option>Otro</option>
+        </select>
+        <select id="f-acc">
+          <option>BCP</option><option>BBVA</option><option>Interbank</option><option>Yape</option><option>Wise</option>
+        </select>
+        <button class="btn-confirm" onclick="addExpense()">✓</button>
+      </div>
+    </div>
+    <div id="tx-list"></div>
+  </div>
+
+  <!-- EXPORT -->
+  <div id="pane-export" class="pane">
+    <div class="card">
+      <div class="section-label">① SELECCIONA EL RANGO</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <div>
+          <div style="font-size:10px;color:#6A5A3A;margin-bottom:5px">Desde</div>
+          <input type="date" id="exp-from" value="2025-03-01" onchange="updateExportStats()"/>
+        </div>
+        <div>
+          <div style="font-size:10px;color:#6A5A3A;margin-bottom:5px">Hasta</div>
+          <input type="date" id="exp-to" value="2025-03-11" onchange="updateExportStats()"/>
+        </div>
+      </div>
+      <div class="export-grid">
+        <div class="export-stat"><span>Registros</span><span id="exp-count">0</span></div>
+        <div class="export-stat"><span>Total</span><span id="exp-total" style="font-size:16px">S/ 0</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">② ELIGE EL FORMATO</div>
+      <div class="export-row">
+        <div><div class="export-row-title">📄 Descargar CSV</div><div class="export-row-sub">Para adjuntar en Claude · abre en Excel</div></div>
+        <button class="btn-gold" id="btn-csv" onclick="downloadCSV()">DESCARGAR</button>
+      </div>
+      <div class="export-row" style="margin-bottom:0">
+        <div><div class="export-row-title">📋 Copiar resumen</div><div class="export-row-sub">Pega directo en el chat de Claude</div></div>
+        <button class="btn-outline" id="btn-copy" onclick="copyReport()">COPIAR</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-label">③ VISTA PREVIA</div>
+      <pre id="preview-text"></pre>
+    </div>
+    <div class="tip">
+      <div class="tip-label">💡 CÓMO USAR CON CLAUDE</div>
+      <div class="tip-body">
+        <div>1. Selecciona el período que quieras analizar</div>
+        <div>2. Clic en <strong style="color:#C9A84C">COPIAR</strong> o <strong style="color:#C9A84C">DESCARGAR CSV</strong></div>
+        <div>3. Pega o adjunta el archivo aquí en Claude</div>
+        <div>4. Escribe: <em style="color:#C9A84C">"Analiza mis gastos y ayúdame a optimizar"</em></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">FINTRACK · SISTEMA PERSONAL · 2025</div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────
+const CAT_COLORS=["#C9A84C","#E8C56D","#F0D080","#A07830","#D4A855","#785820","#B08840","#906030","#D0A060"];
+const ACC_COLORS={BCP:"#1A6BB5",BBVA:"#004990",Interbank:"#00A859",Yape:"#6B21A8",Wise:"#00B9C8"};
+const ICONS={Comida:"🍽️",Transporte:"🚗",Mercado:"🛒",Salud:"💊",Servicios:"⚡",Ocio:"🎬",Personal:"✂️","Educación":"📚",Suscripciones:"📺",Transferencia:"💸",Otro:"💳"};
+const MONTHLY=[
   {mes:"Oct",gastos:2100,ingresos:3800},{mes:"Nov",gastos:2450,ingresos:3800},
   {mes:"Dic",gastos:3200,ingresos:4200},{mes:"Ene",gastos:1980,ingresos:3800},
   {mes:"Feb",gastos:2300,ingresos:3800},{mes:"Mar",gastos:812,ingresos:3800},
 ];
+const DEBTS=[
+  {name:"Tarjeta BBVA",total:4200,paid:1800,monthly:350,color:"#C9A84C"},
+  {name:"Préstamo BCP",total:8500,paid:2100,monthly:620,color:"#E8C56D"},
+  {name:"Tarjeta Interbank",total:1900,paid:900,monthly:200,color:"#F0D080"},
+];
+let expenses=[
+  {id:1,desc:"Almuerzo Wong",amount:45,category:"Comida",account:"BCP",date:"2025-03-11"},
+  {id:2,desc:"Uber a Miraflores",amount:18,category:"Transporte",account:"Yape",date:"2025-03-11"},
+  {id:3,desc:"Netflix",amount:37,category:"Suscripciones",account:"BBVA",date:"2025-03-10"},
+  {id:4,desc:"Farmacia Inkafarma",amount:62,category:"Salud",account:"Interbank",date:"2025-03-10"},
+  {id:5,desc:"Recarga Yape",amount:200,category:"Transferencia",account:"BCP",date:"2025-03-09"},
+  {id:6,desc:"Supermercado Metro",amount:180,category:"Mercado",account:"BBVA",date:"2025-03-09"},
+  {id:7,desc:"Café Starbucks",amount:22,category:"Comida",account:"Wise",date:"2025-03-08"},
+  {id:8,desc:"Luz ENEL",amount:95,category:"Servicios",account:"BCP",date:"2025-03-07"},
+  {id:9,desc:"Cine UVK",amount:38,category:"Ocio",account:"Interbank",date:"2025-03-06"},
+  {id:10,desc:"Peluquería",amount:35,category:"Personal",account:"Yape",date:"2025-03-04"},
+  {id:11,desc:"Amazon (libro)",amount:52,category:"Educación",account:"Wise",date:"2025-03-03"},
+];
 
-function Badge({color,children}){
-  return <span style={{background:color+"22",color,border:`1px solid ${color}44`,borderRadius:"6px",padding:"2px 7px",fontSize:"10px",whiteSpace:"nowrap"}}>{children}</span>;
+// ── HELPERS ───────────────────────────────────────────
+function getCatData(){
+  const m={};
+  expenses.forEach(e=>{m[e.category]=(m[e.category]||0)+e.amount;});
+  return Object.entries(m).map(([name,value],i)=>({name,value,color:CAT_COLORS[i%CAT_COLORS.length]}));
+}
+function getMonthSpent(){return expenses.reduce((s,e)=>s+e.amount,0);}
+function getTotalDebt(){return DEBTS.reduce((s,d)=>s+d.total,0);}
+function getTotalPaid(){return DEBTS.reduce((s,d)=>s+d.paid,0);}
+function getFiltered(){
+  const f=document.getElementById("exp-from").value;
+  const t=document.getElementById("exp-to").value;
+  return expenses.filter(e=>e.date>=f&&e.date<=t);
 }
 
-export default function App(){
-  const [tab,setTab]=useState("overview");
-  const [expenses,setExpenses]=useState(INIT_EXPENSES);
-  const [adding,setAdding]=useState(false);
-  const [form,setForm]=useState({desc:"",amount:"",category:"Comida",account:"BCP"});
-  const [from,setFrom]=useState("2025-03-01");
-  const [to,setTo]=useState("2025-03-11");
-  const [copied,setCopied]=useState(false);
-  const [downloaded,setDownloaded]=useState(false);
+// ── RENDER KPIs ───────────────────────────────────────
+function renderKPIs(){
+  const spent=getMonthSpent();
+  const debt=getTotalDebt()-getTotalPaid();
+  const pct=(getTotalPaid()/getTotalDebt()*100).toFixed(0);
+  const cuotas=DEBTS.reduce((s,d)=>s+d.monthly,0);
+  document.getElementById("kpis").innerHTML=`
+    <div class="kpi" style="background:#100E08;border:1px solid #2A2416">
+      <div class="kpi-label">Gasto mes</div>
+      <div class="kpi-value" style="color:#F5EDD5">S/ ${spent.toLocaleString()}</div>
+      <div class="kpi-sub">de S/ 2,500</div>
+    </div>
+    <div class="kpi" style="background:#1A1408;border:1px solid #C9A84C;box-shadow:0 0 20px rgba(201,168,76,0.08)">
+      <div class="kpi-label">Deuda total</div>
+      <div class="kpi-value" style="color:#C9A84C">S/ ${debt.toLocaleString()}</div>
+      <div class="kpi-sub">${pct}% pagado</div>
+    </div>
+    <div class="kpi" style="background:#100E08;border:1px solid #2A2416">
+      <div class="kpi-label">Cuotas/mes</div>
+      <div class="kpi-value" style="color:#F5EDD5">S/ ${cuotas}</div>
+      <div class="kpi-sub">3 deudas</div>
+    </div>`;
+}
 
-  const totalDebt=DEBTS.reduce((s,d)=>s+d.total,0);
-  const totalPaid=DEBTS.reduce((s,d)=>s+d.paid,0);
-  const debtPct=(totalPaid/totalDebt*100).toFixed(1);
-  const monthSpent=expenses.reduce((s,e)=>s+e.amount,0);
-  const filtered=useMemo(()=>expenses.filter(e=>e.date>=from&&e.date<=to),[expenses,from,to]);
-  const catData=useMemo(()=>{
-    const m={};
-    expenses.forEach(e=>{m[e.category]=(m[e.category]||0)+e.amount;});
-    return Object.entries(m).map(([name,value],i)=>({name,value,color:CAT_COLORS[i%CAT_COLORS.length]}));
-  },[expenses]);
+// ── RENDER CHART ──────────────────────────────────────
+function renderChart(){
+  const max=Math.max(...MONTHLY.map(m=>Math.max(m.ingresos,m.gastos)));
+  const h=120;
+  document.getElementById("monthly-chart").innerHTML=MONTHLY.map(m=>`
+    <div class="chart-bar-group">
+      <div class="chart-bar" style="background:#C9A84C;height:${Math.round(m.ingresos/max*h)}px" title="Ingresos S/${m.ingresos}"></div>
+      <div class="chart-bar" style="background:#8B2500;height:${Math.round(m.gastos/max*h)}px" title="Gastos S/${m.gastos}"></div>
+    </div>`).join("");
+  document.getElementById("monthly-labels").innerHTML=MONTHLY.map(m=>`<div class="chart-label">${m.mes}</div>`).join("");
+}
 
-  const addExpense=()=>{
-    if(!form.desc||!form.amount)return;
-    setExpenses([{id:Date.now(),desc:form.desc,amount:parseFloat(form.amount),category:form.category,account:form.account,date:new Date().toISOString().split("T")[0],icon:ICONS[form.category]||"💳"},...expenses]);
-    setForm({desc:"",amount:"",category:"Comida",account:"BCP"});
-    setAdding(false);
-  };
+// ── RENDER PIE ────────────────────────────────────────
+function renderPie(){
+  const data=getCatData();
+  const total=data.reduce((s,d)=>s+d.value,0);
+  const canvas=document.getElementById("pie-canvas");
+  const ctx=canvas.getContext("2d");
+  const cx=50,cy=50,r=45,inner=25;
+  ctx.clearRect(0,0,100,100);
+  let angle=-Math.PI/2;
+  data.forEach(d=>{
+    const slice=d.value/total*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,angle,angle+slice);
+    ctx.closePath();
+    ctx.fillStyle=d.color;
+    ctx.fill();
+    angle+=slice;
+  });
+  ctx.beginPath();
+  ctx.arc(cx,cy,inner,0,Math.PI*2);
+  ctx.fillStyle="#100E08";
+  ctx.fill();
+  document.getElementById("pie-legend").innerHTML=data.map(d=>`
+    <div class="pie-row">
+      <div style="display:flex;align-items:center;gap:6px;min-width:0">
+        <div class="pie-dot" style="background:${d.color}"></div>
+        <span class="pie-name">${d.name}</span>
+      </div>
+      <span class="pie-val">S/ ${d.value}</span>
+    </div>`).join("");
+}
 
-  const buildReport=()=>{
-    const total=filtered.reduce((s,e)=>s+e.amount,0);
-    const byCat={},byAcc={};
-    filtered.forEach(e=>{byCat[e.category]=(byCat[e.category]||0)+e.amount;byAcc[e.account]=(byAcc[e.account]||0)+e.amount;});
-    return `═══════════════════════════════════════
+// ── RENDER DEBTS ──────────────────────────────────────
+function renderDebts(){
+  const totalD=getTotalDebt(),totalP=getTotalPaid();
+  const pct=(totalP/totalD*100).toFixed(1);
+  let html=`<div class="card">
+    <div class="section-label">PROGRESO TOTAL</div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <span class="serif" style="font-size:18px;color:#C9A84C">S/ ${totalP.toLocaleString()} pagados</span>
+      <span style="font-size:11px;color:#8A7A5A;align-self:flex-end">de S/ ${totalD.toLocaleString()}</span>
+    </div>
+    <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#A07830,#F0D080)"></div></div>
+    <div style="font-size:10px;color:#6A5A3A;margin-top:5px">${pct}% liberado 🔓</div>
+  </div>`;
+  DEBTS.forEach(d=>{
+    const rem=d.total-d.paid;
+    const p=(d.paid/d.total*100).toFixed(0);
+    const months=Math.ceil(rem/d.monthly);
+    html+=`<div class="card">
+      <div class="debt-row">
+        <div>
+          <div style="font-size:13px;color:#F5EDD5;margin-bottom:3px">${d.name}</div>
+          <div style="font-size:10px;color:#8A7A5A">S/ ${d.monthly}/mes · ~${months} meses</div>
+        </div>
+        <div style="text-align:right">
+          <div class="serif" style="font-size:17px;color:${d.color}">S/ ${rem.toLocaleString()}</div>
+          <div style="font-size:9px;color:#6A5A3A">por pagar</div>
+        </div>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" style="width:${p}%;background:${d.color}"></div></div>
+    </div>`;
+  });
+  document.getElementById("debt-cards").innerHTML=html;
+}
+
+// ── RENDER EXPENSES ───────────────────────────────────
+function renderExpenses(){
+  const catData=getCatData();
+  document.getElementById("tx-list").innerHTML=expenses.map(e=>{
+    const ci=catData.findIndex(c=>c.name===e.category);
+    const cc=CAT_COLORS[ci>=0?ci%CAT_COLORS.length:0];
+    const ac=ACC_COLORS[e.account]||"#8A7A5A";
+    return `<div class="tx-row">
+      <div class="tx-icon">${ICONS[e.category]||"💳"}</div>
+      <div class="tx-info">
+        <div class="tx-desc">${e.desc}</div>
+        <div class="tx-badges">
+          <span class="badge" style="background:${cc}22;color:${cc};border:1px solid ${cc}44">${e.category}</span>
+          <span class="badge" style="background:${ac}22;color:${ac};border:1px solid ${ac}44">${e.account}</span>
+        </div>
+      </div>
+      <div class="tx-amount">S/ ${e.amount}</div>
+    </div>`;
+  }).join("");
+}
+
+// ── ADD EXPENSE ───────────────────────────────────────
+function toggleForm(){
+  const f=document.getElementById("add-form");
+  f.style.display=f.style.display==="none"?"block":"none";
+}
+function addExpense(){
+  const desc=document.getElementById("f-desc").value.trim();
+  const amount=parseFloat(document.getElementById("f-amount").value);
+  const category=document.getElementById("f-cat").value;
+  const account=document.getElementById("f-acc").value;
+  if(!desc||!amount)return;
+  expenses.unshift({id:Date.now(),desc,amount,category,account,date:new Date().toISOString().split("T")[0]});
+  document.getElementById("f-desc").value="";
+  document.getElementById("f-amount").value="";
+  document.getElementById("add-form").style.display="none";
+  renderKPIs();renderPie();renderExpenses();updateExportStats();
+}
+
+// ── EXPORT ────────────────────────────────────────────
+function buildReport(){
+  const filtered=getFiltered();
+  const f=document.getElementById("exp-from").value;
+  const t=document.getElementById("exp-to").value;
+  const total=filtered.reduce((s,e)=>s+e.amount,0);
+  const byCat={},byAcc={};
+  filtered.forEach(e=>{byCat[e.category]=(byCat[e.category]||0)+e.amount;byAcc[e.account]=(byAcc[e.account]||0)+e.amount;});
+  const catLines=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`  - ${k}: S/ ${v.toFixed(2)}`).join("\n");
+  const accLines=Object.entries(byAcc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`  - ${k}: S/ ${v.toFixed(2)}`).join("\n");
+  const debtLines=DEBTS.map(d=>`  - ${d.name}: S/ ${d.total-d.paid} pendiente (S/ ${d.monthly}/mes)`).join("\n");
+  const txLines=filtered.map(e=>`  ${e.date} | ${e.account.padEnd(10)} | S/${String(e.amount).padStart(6)} | ${e.category.padEnd(13)} | ${e.desc}`).join("\n");
+  return `═══════════════════════════════════════
 REPORTE FINANCIERO — OSWALDO
-Período: ${from} → ${to}
+Período: ${f} → ${t}
 Exportado: ${new Date().toLocaleString("es-PE")}
 ═══════════════════════════════════════
 
@@ -113,295 +445,65 @@ Exportado: ${new Date().toLocaleString("es-PE")}
   Transacciones: ${filtered.length}
 
 📊 POR CATEGORÍA
-${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`  - ${k}: S/ ${v.toFixed(2)}`).join("\n")}
+${catLines}
 
 🏦 POR CUENTA
-${Object.entries(byAcc).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`  - ${k}: S/ ${v.toFixed(2)}`).join("\n")}
+${accLines}
 
 🔴 DEUDAS ACTIVAS
-${DEBTS.map(d=>`  - ${d.name}: S/ ${d.total-d.paid} pendiente (S/ ${d.monthly}/mes)`).join("\n")}
-  TOTAL pendiente: S/ ${(totalDebt-totalPaid).toLocaleString()}
+${debtLines}
+  TOTAL pendiente: S/ ${(getTotalDebt()-getTotalPaid()).toLocaleString()}
 
 📋 DETALLE
-${filtered.map(e=>`  ${e.date} | ${e.account.padEnd(10)} | S/${String(e.amount).padStart(6)} | ${e.category.padEnd(14)} | ${e.desc}`).join("\n")}
+${txLines}
 
 ═══════════════════════════════════════
 [Pega este texto en Claude para análisis]
 ═══════════════════════════════════════`;
-  };
-
-  const handleCopy=()=>{
-    navigator.clipboard.writeText(buildReport()).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2500);});
-  };
-  const handleCSV=()=>{
-    const rows=["Fecha,Descripción,Categoría,Cuenta,Monto",...filtered.map(e=>`${e.date},"${e.desc}",${e.category},${e.account},${e.amount}`)].join("\n");
-    const a=document.createElement("a");
-    a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(rows);
-    a.download=`fintrack_${from}_${to}.csv`;a.click();
-    setDownloaded(true);setTimeout(()=>setDownloaded(false),2500);
-  };
-
-  const inp={background:"#0A0804",border:"1px solid #3A2A10",borderRadius:"8px",padding:"9px 12px",color:"#F5EDD5",fontFamily:FONT,fontSize:"13px",outline:"none",width:"100%"};
-  const tabBtn=(id)=>({flex:1,padding:"9px 4px",border:tab===id&&id==="export"?"1px solid #4ACA4A":"none",borderRadius:"7px",cursor:"pointer",fontSize:"10px",letterSpacing:"1px",textTransform:"uppercase",fontFamily:FONT,background:tab===id?(id==="export"?"#0F200F":"#C9A84C"):"transparent",color:tab===id?(id==="export"?"#4ACA4A":"#0A0804"):"#8A7A5A",fontWeight:tab===id?"700":"400",transition:"all 0.2s"});
-
-  return (
-    <div style={{minHeight:"100vh",background:"#0A0804",color:"#F5EDD5",fontFamily:FONT}}>
-      <div style={{position:"fixed",top:"-150px",right:"-150px",width:"500px",height:"500px",background:"radial-gradient(circle,rgba(201,168,76,0.07) 0%,transparent 70%)",pointerEvents:"none",zIndex:0}}/>
-      <div style={{position:"relative",zIndex:1,maxWidth:"860px",margin:"0 auto",padding:"24px 16px 72px"}}>
-
-        {/* Header */}
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"20px"}}>
-          <div>
-            <div style={{fontSize:"9px",letterSpacing:"4px",color:"#C9A84C",textTransform:"uppercase",marginBottom:"5px"}}>◈ Sistema Financiero Personal</div>
-            <h1 style={{fontFamily:SERIF,fontSize:"clamp(18px,5vw,24px)",fontWeight:"700"}}>Oswaldo · <span style={{color:"#C9A84C"}}>FinTrack</span></h1>
-          </div>
-          <div style={{display:"flex",gap:"5px",alignItems:"center",marginTop:"10px"}}>
-            {ACCS.map(b=><div key={b} title={b} style={{width:"8px",height:"8px",borderRadius:"50%",background:ACC_COLORS[b]}}/>)}
-          </div>
-        </div>
-
-        {/* KPIs */}
-        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:"8px",marginBottom:"16px"}}>
-          {[
-            {label:"Gasto mes",value:`S/ ${monthSpent.toLocaleString()}`,sub:"de S/ 2,500",accent:false},
-            {label:"Deuda total",value:`S/ ${(totalDebt-totalPaid).toLocaleString()}`,sub:`${debtPct}% pagado`,accent:true},
-            {label:"Cuotas/mes",value:`S/ ${DEBTS.reduce((s,d)=>s+d.monthly,0)}`,sub:"3 deudas",accent:false},
-          ].map((k,i)=>(
-            <div key={i} style={{background:k.accent?"#1A1408":"#100E08",border:k.accent?"1px solid #C9A84C":"1px solid #2A2416",borderRadius:"12px",padding:"12px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"2px",color:"#8A7A5A",textTransform:"uppercase",marginBottom:"5px"}}>{k.label}</div>
-              <div style={{fontSize:"clamp(14px,4vw,20px)",fontFamily:SERIF,fontWeight:"700",color:k.accent?"#C9A84C":"#F5EDD5"}}>{k.value}</div>
-              <div style={{fontSize:"10px",color:"#6A5A3A",marginTop:"3px"}}>{k.sub}</div>
-            </div>
-          ))}
-        </div>
-
-        {/* Tabs */}
-        <div style={{display:"flex",gap:"3px",marginBottom:"16px",background:"#100E08",borderRadius:"10px",padding:"4px",border:"1px solid #2A2416"}}>
-          {[["overview","📊 Resumen"],["debts","🔴 Deudas"],["expenses","💳 Gastos"],["export","📤 Exportar"]].map(([id,label])=>(
-            <button key={id} onClick={()=>setTab(id)} style={tabBtn(id)}>{label}</button>
-          ))}
-        </div>
-
-        {/* OVERVIEW */}
-        {tab==="overview"&&(
-          <div className="fade-in" style={{display:"flex",flexDirection:"column",gap:"12px"}}>
-            <div style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"12px",padding:"16px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"3px",color:"#8A7A5A",marginBottom:"12px"}}>FLUJO MENSUAL</div>
-              <ResponsiveContainer width="100%" height={150}>
-                <AreaChart data={MONTHLY}>
-                  <defs>
-                    <linearGradient id="gI" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#C9A84C" stopOpacity={0.3}/><stop offset="100%" stopColor="#C9A84C" stopOpacity={0}/></linearGradient>
-                    <linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#8B2500" stopOpacity={0.4}/><stop offset="100%" stopColor="#8B2500" stopOpacity={0}/></linearGradient>
-                  </defs>
-                  <XAxis dataKey="mes" tick={{fill:"#6A5A3A",fontSize:10,fontFamily:FONT}} axisLine={false} tickLine={false}/>
-                  <YAxis tick={{fill:"#6A5A3A",fontSize:10,fontFamily:FONT}} axisLine={false} tickLine={false}/>
-                  <Tooltip contentStyle={{background:"#1A1408",border:"1px solid #C9A84C",borderRadius:8,fontFamily:FONT,fontSize:11,color:"#F5EDD5"}}/>
-                  <Area type="monotone" dataKey="ingresos" stroke="#C9A84C" strokeWidth={2} fill="url(#gI)" name="Ingresos"/>
-                  <Area type="monotone" dataKey="gastos" stroke="#8B2500" strokeWidth={2} fill="url(#gG)" name="Gastos"/>
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-            <div style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"12px",padding:"16px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"3px",color:"#8A7A5A",marginBottom:"12px"}}>CATEGORÍAS</div>
-              <div style={{display:"flex",gap:"14px",alignItems:"center"}}>
-                <div style={{width:"100px",flexShrink:0}}>
-                  <ResponsiveContainer width="100%" height={100}>
-                    <PieChart><Pie data={catData} cx="50%" cy="50%" innerRadius={25} outerRadius={45} dataKey="value" strokeWidth={0}>
-                      {catData.map((e,i)=><Cell key={i} fill={e.color}/>)}
-                    </Pie></PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div style={{flex:1,display:"flex",flexDirection:"column",gap:"5px",minWidth:0}}>
-                  {catData.map((c,i)=>(
-                    <div key={i} style={{display:"flex",justifyContent:"space-between",gap:"6px"}}>
-                      <div style={{display:"flex",alignItems:"center",gap:"6px",minWidth:0}}>
-                        <div style={{width:"6px",height:"6px",borderRadius:"50%",background:c.color,flexShrink:0}}/>
-                        <span style={{fontSize:"11px",color:"#B0A070",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{c.name}</span>
-                      </div>
-                      <span style={{fontSize:"11px",color:"#F5EDD5",flexShrink:0}}>S/ {c.value}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div style={{background:"linear-gradient(135deg,#0A1A0A,#0F200F)",border:"1px solid #1A4A1A",borderRadius:"12px",padding:"14px",display:"flex",alignItems:"center",gap:"12px"}}>
-              <div style={{fontSize:"26px"}}>📱</div>
-              <div style={{flex:1}}>
-                <div style={{fontSize:"10px",color:"#4A9A4A",letterSpacing:"2px"}}>BOT WHATSAPP</div>
-                <div style={{fontSize:"12px",color:"#F5EDD5",marginTop:"2px"}}>Próximamente activo</div>
-                <div style={{fontSize:"10px",color:"#4A6A4A",marginTop:"2px"}}>Enviarás 🎤 voz · 📸 foto · texto para registrar</div>
-              </div>
-              <div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:"3px"}}>
-                <div style={{width:"8px",height:"8px",borderRadius:"50%",background:"#C9A84C"}}/>
-                <span style={{fontSize:"9px",color:"#C9A84C"}}>PRONTO</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* DEBTS */}
-        {tab==="debts"&&(
-          <div className="fade-in" style={{display:"flex",flexDirection:"column",gap:"12px"}}>
-            <div style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"12px",padding:"16px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"3px",color:"#8A7A5A",marginBottom:"10px"}}>PROGRESO TOTAL</div>
-              <div style={{display:"flex",justifyContent:"space-between",marginBottom:"8px"}}>
-                <span style={{fontFamily:SERIF,fontSize:"18px",color:"#C9A84C"}}>S/ {totalPaid.toLocaleString()} pagados</span>
-                <span style={{fontSize:"11px",color:"#8A7A5A",alignSelf:"flex-end"}}>de S/ {totalDebt.toLocaleString()}</span>
-              </div>
-              <div style={{background:"#2A2416",borderRadius:"99px",height:"5px",overflow:"hidden"}}>
-                <div style={{height:"100%",width:`${debtPct}%`,background:"linear-gradient(90deg,#A07830,#F0D080)",borderRadius:"99px"}}/>
-              </div>
-              <div style={{fontSize:"10px",color:"#6A5A3A",marginTop:"5px"}}>{debtPct}% liberado 🔓</div>
-            </div>
-            {DEBTS.map((d,i)=>{
-              const prog=(d.paid/d.total*100).toFixed(0);
-              const rem=d.total-d.paid;
-              return(
-                <div key={i} style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"12px",padding:"16px"}}>
-                  <div style={{display:"flex",justifyContent:"space-between",marginBottom:"10px"}}>
-                    <div>
-                      <div style={{fontSize:"13px",color:"#F5EDD5",marginBottom:"3px"}}>{d.name}</div>
-                      <div style={{fontSize:"10px",color:"#8A7A5A"}}>S/ {d.monthly}/mes · ~{Math.ceil(rem/d.monthly)} meses</div>
-                    </div>
-                    <div style={{textAlign:"right"}}>
-                      <div style={{fontFamily:SERIF,fontSize:"17px",color:d.color}}>S/ {rem.toLocaleString()}</div>
-                      <div style={{fontSize:"9px",color:"#6A5A3A"}}>por pagar</div>
-                    </div>
-                  </div>
-                  <div style={{background:"#2A2416",borderRadius:"99px",height:"3px",overflow:"hidden"}}>
-                    <div style={{height:"100%",width:`${prog}%`,background:d.color,borderRadius:"99px"}}/>
-                  </div>
-                </div>
-              );
-            })}
-            <div style={{background:"linear-gradient(135deg,#1A1000,#201400)",border:"1px solid #4A3A10",borderRadius:"12px",padding:"14px"}}>
-              <div style={{fontSize:"10px",color:"#C9A84C",letterSpacing:"2px",marginBottom:"6px"}}>💡 ESTRATEGIA AVALANCHA</div>
-              <div style={{fontSize:"12px",color:"#B0A070",lineHeight:"1.7"}}>
-                Paga mínimos en BCP e Interbank. Todo el extra a <strong style={{color:"#C9A84C"}}>Tarjeta BBVA</strong>. Ahorro estimado: ~S/ 890 en intereses.
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* EXPENSES */}
-        {tab==="expenses"&&(
-          <div className="fade-in">
-            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"12px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"3px",color:"#8A7A5A"}}>TRANSACCIONES</div>
-              <button onClick={()=>setAdding(!adding)} style={{background:"#C9A84C",border:"none",borderRadius:"8px",padding:"8px 16px",color:"#0A0804",fontFamily:FONT,fontSize:"10px",cursor:"pointer",fontWeight:"700",letterSpacing:"1px"}}>+ AGREGAR</button>
-            </div>
-            {adding&&(
-              <div style={{background:"#151008",border:"1px solid #C9A84C",borderRadius:"12px",padding:"14px",marginBottom:"12px"}}>
-                <div style={{display:"grid",gridTemplateColumns:"2fr 1fr",gap:"8px",marginBottom:"8px"}}>
-                  <input value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})} placeholder="Descripción..." style={inp}/>
-                  <input value={form.amount} onChange={e=>setForm({...form,amount:e.target.value})} placeholder="S/ monto" type="number" style={inp}/>
-                </div>
-                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr auto",gap:"8px"}}>
-                  <select value={form.category} onChange={e=>setForm({...form,category:e.target.value})} style={inp}>
-                    {CATS.map(c=><option key={c}>{c}</option>)}
-                  </select>
-                  <select value={form.account} onChange={e=>setForm({...form,account:e.target.value})} style={inp}>
-                    {ACCS.map(a=><option key={a}>{a}</option>)}
-                  </select>
-                  <button onClick={addExpense} style={{background:"#C9A84C",border:"none",borderRadius:"8px",padding:"8px 16px",color:"#0A0804",fontFamily:FONT,cursor:"pointer",fontSize:"18px",fontWeight:"700"}}>✓</button>
-                </div>
-              </div>
-            )}
-            <div style={{display:"flex",flexDirection:"column",gap:"7px"}}>
-              {expenses.map(e=>(
-                <div key={e.id} style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"10px",padding:"11px 14px",display:"flex",alignItems:"center",gap:"10px"}}>
-                  <div style={{fontSize:"20px",flexShrink:0}}>{e.icon}</div>
-                  <div style={{flex:1,minWidth:0}}>
-                    <div style={{fontSize:"12px",color:"#F5EDD5",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{e.desc}</div>
-                    <div style={{fontSize:"10px",marginTop:"3px",display:"flex",gap:"5px",flexWrap:"wrap"}}>
-                      <Badge color={CAT_COLORS[catData.findIndex(c=>c.name===e.category)%CAT_COLORS.length]}>{e.category}</Badge>
-                      <Badge color={ACC_COLORS[e.account]||"#8A7A5A"}>{e.account}</Badge>
-                    </div>
-                  </div>
-                  <div style={{fontFamily:SERIF,fontSize:"15px",color:"#C9A84C",flexShrink:0}}>S/ {e.amount}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* EXPORT */}
-        {tab==="export"&&(
-          <div className="fade-in" style={{display:"flex",flexDirection:"column",gap:"12px"}}>
-            <div style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"12px",padding:"16px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"3px",color:"#8A7A5A",marginBottom:"14px"}}>① SELECCIONA EL RANGO</div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"10px",marginBottom:"10px"}}>
-                <div>
-                  <div style={{fontSize:"10px",color:"#6A5A3A",marginBottom:"5px"}}>Desde</div>
-                  <input type="date" value={from} onChange={e=>setFrom(e.target.value)} style={{...inp,colorScheme:"dark"}}/>
-                </div>
-                <div>
-                  <div style={{fontSize:"10px",color:"#6A5A3A",marginBottom:"5px"}}>Hasta</div>
-                  <input type="date" value={to} onChange={e=>setTo(e.target.value)} style={{...inp,colorScheme:"dark"}}/>
-                </div>
-              </div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px"}}>
-                <div style={{background:"#1A1408",borderRadius:"8px",padding:"10px 14px",display:"flex",justifyContent:"space-between"}}>
-                  <span style={{fontSize:"10px",color:"#8A7A5A"}}>Registros</span>
-                  <span style={{fontFamily:SERIF,fontSize:"20px",color:"#C9A84C"}}>{filtered.length}</span>
-                </div>
-                <div style={{background:"#1A1408",borderRadius:"8px",padding:"10px 14px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-                  <span style={{fontSize:"10px",color:"#8A7A5A"}}>Total</span>
-                  <span style={{fontFamily:SERIF,fontSize:"16px",color:"#C9A84C"}}>S/ {filtered.reduce((s,e)=>s+e.amount,0).toFixed(0)}</span>
-                </div>
-              </div>
-            </div>
-
-            <div style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"12px",padding:"16px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"3px",color:"#8A7A5A",marginBottom:"14px"}}>② ELIGE EL FORMATO</div>
-              <div style={{display:"flex",flexDirection:"column",gap:"10px"}}>
-                <div style={{background:"#0A0804",border:"1px solid #2A2416",borderRadius:"10px",padding:"14px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:"12px"}}>
-                  <div>
-                    <div style={{fontSize:"12px",color:"#F5EDD5",marginBottom:"3px"}}>📄 Descargar CSV</div>
-                    <div style={{fontSize:"10px",color:"#6A5A3A"}}>Para adjuntar en Claude · abre en Excel</div>
-                  </div>
-                  <button onClick={handleCSV} style={{background:downloaded?"#1A4A1A":"#C9A84C",border:downloaded?"1px solid #4ACA4A":"none",borderRadius:"8px",padding:"9px 16px",color:downloaded?"#4ACA4A":"#0A0804",fontFamily:FONT,fontSize:"10px",cursor:"pointer",fontWeight:"700",transition:"all 0.3s",whiteSpace:"nowrap"}}>
-                    {downloaded?"✓ LISTO":"DESCARGAR"}
-                  </button>
-                </div>
-                <div style={{background:"#0A0804",border:"1px solid #2A2416",borderRadius:"10px",padding:"14px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:"12px"}}>
-                  <div>
-                    <div style={{fontSize:"12px",color:"#F5EDD5",marginBottom:"3px"}}>📋 Copiar resumen</div>
-                    <div style={{fontSize:"10px",color:"#6A5A3A"}}>Pega directo en el chat de Claude</div>
-                  </div>
-                  <button onClick={handleCopy} style={{background:copied?"#1A4A1A":"transparent",border:copied?"1px solid #4ACA4A":"1px solid #C9A84C",borderRadius:"8px",padding:"9px 16px",color:copied?"#4ACA4A":"#C9A84C",fontFamily:FONT,fontSize:"10px",cursor:"pointer",fontWeight:"700",transition:"all 0.3s",whiteSpace:"nowrap"}}>
-                    {copied?"✓ COPIADO":"COPIAR"}
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div style={{background:"#100E08",border:"1px solid #2A2416",borderRadius:"12px",padding:"16px"}}>
-              <div style={{fontSize:"9px",letterSpacing:"3px",color:"#8A7A5A",marginBottom:"10px"}}>③ VISTA PREVIA</div>
-              <pre style={{background:"#060402",border:"1px solid #1A1408",borderRadius:"8px",padding:"12px",fontSize:"9px",color:"#8A7A5A",lineHeight:"1.7",overflowX:"auto",overflowY:"auto",maxHeight:"200px",fontFamily:FONT,whiteSpace:"pre"}}>
-{buildReport()}
-              </pre>
-            </div>
-
-            <div style={{background:"linear-gradient(135deg,#0A1A1A,#0F2020)",border:"1px solid #1A4A4A",borderRadius:"12px",padding:"14px"}}>
-              <div style={{fontSize:"10px",color:"#4ACACA",letterSpacing:"2px",marginBottom:"8px"}}>💡 CÓMO USAR CON CLAUDE</div>
-              <div style={{fontSize:"11px",color:"#80B0B0",lineHeight:"1.9"}}>
-                <div>1. Selecciona el período que quieras analizar</div>
-                <div>2. Clic en <strong style={{color:"#C9A84C"}}>COPIAR</strong> o <strong style={{color:"#C9A84C"}}>DESCARGAR CSV</strong></div>
-                <div>3. Pega o adjunta el archivo aquí en Claude</div>
-                <div>4. Escribe: <em style={{color:"#C9A84C"}}>"Analiza mis gastos y ayúdame a optimizar"</em></div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        <div style={{marginTop:"28px",textAlign:"center",fontSize:"9px",color:"#2A1A08",letterSpacing:"2px"}}>FINTRACK · SISTEMA PERSONAL · 2025</div>
-      </div>
-    </div>
-  );
+}
+function updateExportStats(){
+  const filtered=getFiltered();
+  document.getElementById("exp-count").textContent=filtered.length;
+  document.getElementById("exp-total").textContent="S/ "+filtered.reduce((s,e)=>s+e.amount,0).toFixed(0);
+  document.getElementById("preview-text").textContent=buildReport();
+}
+function copyReport(){
+  navigator.clipboard.writeText(buildReport()).then(()=>{
+    const btn=document.getElementById("btn-copy");
+    btn.textContent="✓ COPIADO";btn.classList.add("btn-success");
+    setTimeout(()=>{btn.textContent="COPIAR";btn.classList.remove("btn-success");},2500);
+  });
+}
+function downloadCSV(){
+  const filtered=getFiltered();
+  const f=document.getElementById("exp-from").value;
+  const t=document.getElementById("exp-to").value;
+  const rows=["Fecha,Descripción,Categoría,Cuenta,Monto",...filtered.map(e=>`${e.date},"${e.desc}",${e.category},${e.account},${e.amount}`)].join("\n");
+  const a=document.createElement("a");
+  a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(rows);
+  a.download=`fintrack_${f}_${t}.csv`;a.click();
+  const btn=document.getElementById("btn-csv");
+  btn.textContent="✓ LISTO";btn.classList.add("btn-success");
+  setTimeout(()=>{btn.textContent="DESCARGAR";btn.classList.remove("btn-success");},2500);
 }
 
-ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+// ── TABS ──────────────────────────────────────────────
+function switchTab(id){
+  document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("pane-"+id).classList.add("active");
+  const tabs=document.querySelectorAll(".tab");
+  const labels={overview:0,debts:1,expenses:2,export:3};
+  tabs[labels[id]].classList.add("active");
+}
+
+// ── INIT ──────────────────────────────────────────────
+renderKPIs();
+renderChart();
+renderPie();
+renderDebts();
+renderExpenses();
+updateExportStats();
 </script>
 </body>
 </html>
